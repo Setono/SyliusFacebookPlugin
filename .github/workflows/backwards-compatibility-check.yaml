@@ -17,19 +17,17 @@ jobs:
                 with:
                     fetch-depth: 0
 
+            # Every release of the checker that PHP 8.1 to 8.3 can install needs an azjezz/psl version that Composer blocks
+            # for a security advisory. The checker ignores platform requirements when it installs each side, so this PHP
+            # only has to run the checker
             -   name: "Setup PHP, with composer and extensions"
                 uses: "shivammathur/setup-php@v2"
                 with:
-                    php-version: "8.1"
+                    php-version: "8.4"
                     coverage: "none"
 
             -   name: "Install tool"
                 run: "composer global require roave/backward-compatibility-check"
-
-            # Sylius 1.x depends on api-platform/core ^2.7, which has known security advisories. Composer >= 2.10 refuses to
-            # install such versions by default, and the baseline (the base branch) cannot opt out itself, so opt out globally
-            -   name: "Allow installing packages with known security advisories"
-                run: "composer config --global policy.advisories.block false"
 
             -   name: "Check for BC breaks"
                 run: "~/.composer/vendor/bin/roave-backward-compatibility-check --from=origin/${{ github.event.pull_request.base.ref }} --format=github-actions"
